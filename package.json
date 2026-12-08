@@ -5,11 +5,13 @@
   "main": "dist/functions/closing-advisory.js",
   "scripts": {
     "test": "vitest run",
-    "preview": "tsx src/preview.ts",
+    "preview": "node --import tsx src/preview.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
+    "build:google": "node scripts/build-google.ts",
     "start": "func start",
-    "lint": "oxlint --deny-warnings src tests"
+    "lint": "oxlint --deny-warnings src tests scripts",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm build:google"
   },
   "keywords": [],
   "author": "anshshahah",
@@ -27,6 +29,7 @@
     "@types/luxon": "^3.7.6",
     "@types/make-fetch-happen": "^10.0.4",
     "@types/node": "^26.6.11",
+    "esbuild": "0.28.2",
     "oxlint": "^1.96.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",

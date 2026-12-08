@@ -1,5 +1,6 @@
 node_modules/
 dist/
+/deploy/google-apps-script.gs
 .env
 .env.*
 local.settings.json

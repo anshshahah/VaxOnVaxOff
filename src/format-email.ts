@@ -1,6 +1,5 @@
-import { DateTime } from "luxon";
 import type { Advisory } from "./advisory.js";
-import { getOvernightHours, MELBOURNE_ZONE } from "./overnight-window.js";
+import { getOvernightHours, melbourneTime } from "./overnight-window.js";
 
 export type ClosingEmail = {
   subject: string;
@@ -8,7 +7,7 @@ export type ClosingEmail = {
 };
 
 function formatLocalTime(timestamp: number): string {
-  return DateTime.fromMillis(timestamp, { zone: MELBOURNE_ZONE })
+  return melbourneTime(timestamp)
     .setLocale("en-AU")
     .toFormat("ccc d LLL, h:mm a ZZZZ");
 }
@@ -19,17 +18,20 @@ export function formatEmail(
   source = "Source: MET Norway (https://api.met.no/)",
 ): ClosingEmail {
   const hours = getOvernightHours(closingDate);
-  const window = `Forecast window: ${formatLocalTime(hours[0]!)} to ${formatLocalTime(hours.at(-1)!)}.`;
+  const window = `Forecast window: ${formatLocalTime(hours[0]!)} to ${formatLocalTime(hours[hours.length - 1]!)}.`;
   const missing = advisory.missing?.map(({ startMs, endMs }) =>
     startMs === endMs ? formatLocalTime(startMs) : `${formatLocalTime(startMs)} to ${formatLocalTime(endMs)}`,
   );
   const gap = missing?.length ? `Temperature forecast unavailable for: ${missing.join("; ")}.` : "";
+  const greeting = "Hello friends,";
 
   if (advisory.action === "MANUAL_CHECK") {
     return {
-      subject: "Fridge room AC tonight - manual check required lol",
+      subject: "Nurse room aircon - manual check required lol",
       body: [
-        "Check the room and fridge before leaving to decide if AC should be on or off and msg me on imsg or whatapp pls.",
+        greeting,
+        "Check the nurses room and fridge before leaving to decide if aircon should be on or off and send me the error below on imsg or whatsapp pls.",
+        "The temperature around the vaccination fridge should be less than 25 degrees overnight so you can decide.",
         advisory.reason,
         gap,
         window,
@@ -43,14 +45,14 @@ export function formatEmail(
   const leaveOn = advisory.action === "AC_ON";
 
   return {
-    subject: leaveOn ? "Fridge room AC tonight — leave ON" : "Fridge room AC tonight — leave OFF",
+    subject: leaveOn ? "Nurse room aircon — leave ON" : "Nurse room aircon — leave OFF",
     body: [
+      greeting,
       leaveOn
-        ? "Leave the fridge room AC on until tomorrow morning."
-        : "Leave the fridge room AC off overnight if everythings normal",
-      gap
-        ? `The forecast predicts a high of ${advisory.peakC}°C at ${formatLocalTime(advisory.peakAtMs)}.`
-        : `The forecast predicts a high of ${advisory.peakC}°C at ${formatLocalTime(advisory.peakAtMs)}.`,
+        ? "Pls leave the nurses room aircon ON until tomorrow morning."
+        : "Pls leave the nurses room aircon OFF overnight.",
+      `The forecast predicts a high of ${advisory.peakC}°C at ${formatLocalTime(advisory.peakAtMs)}.`,
+      "And the temperature around the vaccination fridge should be less than 25 degrees.",
       gap,
       window,
       source,

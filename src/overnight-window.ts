@@ -12,6 +12,14 @@ function hoursFor(day: DateTime) {
   return day.weekday >= 6 ? CLINIC_HOURS.weekend : CLINIC_HOURS.weekday;
 }
 
+export function melbourneTime(timestamp: number): DateTime {
+  return DateTime.fromMillis(timestamp, { zone: MELBOURNE_ZONE });
+}
+
+export function closingHour(day: DateTime): number {
+  return hoursFor(day).closes;
+}
+
 export function getOvernightHours(closingDate: string): number[] {
   const day = DateTime.fromISO(closingDate, { zone: MELBOURNE_ZONE });
 
@@ -20,7 +28,7 @@ export function getOvernightHours(closingDate: string): number[] {
   }
 
   const nextDay = day.plus({ days: 1 });
-  const startMs = day.set({ hour: hoursFor(day).closes }).toMillis();
+  const startMs = day.set({ hour: closingHour(day) }).toMillis();
   const endMs = nextDay.set({ hour: hoursFor(nextDay).opens }).toMillis();
   const hours: number[] = [];
 

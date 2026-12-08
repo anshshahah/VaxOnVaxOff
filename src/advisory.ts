@@ -52,7 +52,7 @@ export function evaluateForecast(
   for (const hour of expectedHours) {
     const tempDegC = tempsByHour.get(hour);
     if (tempDegC == null) {
-      const lastRange = missing.at(-1);
+      const lastRange = missing[missing.length - 1];
       if (lastRange && lastRange.endMs + HOUR_MS === hour) {
         lastRange.endMs = hour;
       } else {
