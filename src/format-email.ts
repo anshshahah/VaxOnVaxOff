@@ -16,24 +16,26 @@ function formatLocalTime(timestamp: number): string {
 export function formatEmail(
   advisory: Advisory,
   closingDate: string,
-  source = "Outdoor forecast: MET Norway (https://api.met.no/), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+  source = "Source: MET Norway (https://api.met.no/)",
 ): ClosingEmail {
   const hours = getOvernightHours(closingDate);
   const window = `Forecast window: ${formatLocalTime(hours[0]!)} to ${formatLocalTime(hours.at(-1)!)}.`;
   const missing = advisory.missing?.map(({ startMs, endMs }) =>
     startMs === endMs ? formatLocalTime(startMs) : `${formatLocalTime(startMs)} to ${formatLocalTime(endMs)}`,
   );
-  const gap = missing?.length ? `Outdoor forecast unavailable for: ${missing.join("; ")}.` : "";
+  const gap = missing?.length ? `Temperature forecast unavailable for: ${missing.join("; ")}.` : "";
 
   if (advisory.action === "MANUAL_CHECK") {
     return {
-      subject: "Fridge-room AC tonight — manual check",
+      subject: "Fridge room AC tonight - manual check required lol",
       body: [
-        "Check the room and fridge before leaving. Contact the clinic’s designated closing lead about the AC setting.",
+        "Check the room and fridge before leaving to decide if AC should be on or off and msg me on imsg or whatapp pls.",
         advisory.reason,
         gap,
         window,
         source,
+        "Love, Ansh",
+        "#VaxOnVaxOff",
       ].filter(Boolean).join("\n\n"),
     };
   }
@@ -41,17 +43,19 @@ export function formatEmail(
   const leaveOn = advisory.action === "AC_ON";
 
   return {
-    subject: leaveOn ? "Fridge-room AC tonight — leave ON" : "Fridge-room AC tonight — leave OFF",
+    subject: leaveOn ? "Fridge room AC tonight — leave ON" : "Fridge room AC tonight — leave OFF",
     body: [
       leaveOn
-        ? "Leave the fridge-room AC on until the clinic reopens."
-        : "Leave the fridge-room AC off until the clinic reopens if the room and fridge checks are normal.",
+        ? "Leave the fridge room AC on until tomorrow morning."
+        : "Leave the fridge room AC off overnight if everythings normal",
       gap
-        ? `The outdoor forecast reaches ${advisory.peakC}°C at ${formatLocalTime(advisory.peakAtMs)}.`
-        : `Highest hourly outdoor forecast: ${advisory.peakC}°C at ${formatLocalTime(advisory.peakAtMs)}.`,
+        ? `The forecast predicts a high of ${advisory.peakC}°C at ${formatLocalTime(advisory.peakAtMs)}.`
+        : `The forecast predicts a high of ${advisory.peakC}°C at ${formatLocalTime(advisory.peakAtMs)}.`,
       gap,
       window,
       source,
+      "Love, Ansh",
+      "#VaxOnVaxOff",
     ].filter(Boolean).join("\n\n"),
   };
 }

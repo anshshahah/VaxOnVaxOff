@@ -5,8 +5,8 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { setTimeout as delay } from "node:timers/promises";
 
-const LATITUDE = -37.9113;
-const LONGITUDE = 144.7712;
+const LATITUDE = -37.9111;
+const LONGITUDE = 144.7709;
 const POINT_COOK_FORECAST_URL =
   "https://api.met.no/weatherapi/locationforecast/2.0/compact" +
   `?lat=${LATITUDE}&lon=${LONGITUDE}`;
@@ -100,7 +100,7 @@ export async function fetchForecast(
       } else {
         const forecast = parseForecast(await response.json());
         if (!incompleteCache && attempt < 3 && response.headers.get("x-local-cache-status") === "hit"
-            && !usableFromCache(forecast)) {
+          && !usableFromCache(forecast)) {
           incompleteCache = forecast;
           continue;
         }

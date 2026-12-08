@@ -25,7 +25,7 @@ pnpm lint
 pnpm build
 ```
 
-The automated tests were created with AI assistance. The recorded fixture contains the first 17 unchanged records from the [Point Cook response](https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=-37.9113&lon=144.7712), issued 8 December 2026 at 4:20:51 pm AEDT. Weather data © MET Norway, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The automated tests were created with AI assistance. The recorded fixture contains the first 17 unchanged records from the [Point Cook response](https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=-37.9111&lon=144.7709), issued 8 December 2026 at 4:20:51 pm AEDT. Weather data © MET Norway, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Outlook delivery
 

@@ -1,0 +1,77 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`prints the boundary fixture without contacting a service 1`] = `
+"[DEMO — synthetic weather]
+Subject: Fridge room AC tonight — leave OFF
+
+Leave the fridge room AC off overnight if everythings normal
+
+The forecast predicts a high of 25°C at Wed 9 Dec, 8:00 am AEDT.
+
+Forecast window: Tue 8 Dec, 6:00 pm AEDT to Wed 9 Dec, 8:00 am AEDT.
+
+Source: MET Norway (https://api.met.no/)
+
+Love, Ansh
+
+#VaxOnVaxOff
+"
+`;
+
+exports[`prints the hot fixture without contacting a service 1`] = `
+"[DEMO — synthetic weather]
+Subject: Fridge room AC tonight — leave ON
+
+Leave the fridge room AC on until tomorrow morning.
+
+The forecast predicts a high of 25.1°C at Wed 9 Dec, 8:00 am AEDT.
+
+Forecast window: Tue 8 Dec, 6:00 pm AEDT to Wed 9 Dec, 8:00 am AEDT.
+
+Source: MET Norway (https://api.met.no/)
+
+Love, Ansh
+
+#VaxOnVaxOff
+"
+`;
+
+exports[`prints the missing fixture without contacting a service 1`] = `
+"[DEMO — synthetic weather]
+Subject: Fridge room AC tonight - manual check required lol
+
+Check the room and fridge before leaving to decide if AC should be on or off and msg me on imsg or whatapp pls.
+
+The available temperature readings are 25°C or below, but gaps in data are inconclusive.
+
+Temperature forecast unavailable for: Tue 8 Dec, 9:00 pm AEDT.
+
+Forecast window: Tue 8 Dec, 6:00 pm AEDT to Wed 9 Dec, 8:00 am AEDT.
+
+Source: MET Norway (https://api.met.no/)
+
+Love, Ansh
+
+#VaxOnVaxOff
+"
+`;
+
+exports[`prints the partial fixture without contacting a service 1`] = `
+"[DEMO — synthetic weather]
+Subject: Fridge room AC tonight — leave ON
+
+Leave the fridge room AC on until tomorrow morning.
+
+The forecast predicts a high of 25.1°C at Wed 9 Dec, 8:00 am AEDT.
+
+Temperature forecast unavailable for: Tue 8 Dec, 9:00 pm AEDT.
+
+Forecast window: Tue 8 Dec, 6:00 pm AEDT to Wed 9 Dec, 8:00 am AEDT.
+
+Source: MET Norway (https://api.met.no/)
+
+Love, Ansh
+
+#VaxOnVaxOff
+"
+`;

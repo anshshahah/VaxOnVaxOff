@@ -67,8 +67,8 @@ export function evaluateForecast(
     return {
       action: "MANUAL_CHECK",
       reason: peak
-        ? "The available outdoor readings are 25°C or below, but gaps prevent an OFF recommendation."
-        : "No usable outdoor forecast readings cover the required window.",
+        ? "The available temperature readings are 25°C or below, but gaps in data are inconclusive."
+        : "No temperature readings are available for the required period.",
       missing,
     };
   }

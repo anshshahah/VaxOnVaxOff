@@ -23,14 +23,13 @@ describe("closing email", () => {
   it("keeps a supported ON across a gap", async () => {
     const email = await preview(31, [3,4]);
     expect(email.subject).toContain("ON");
-    expect(email.body).toMatch(/reaches 31°C.*6:00 pm/);
+    expect(email.body).toContain("The forecast predicts a high of 31°C at Tue 8 Dec, 6:00 pm AEDT.");
     expect(email.body).toMatch(/unavailable for: .*9:00 pm.*10:00 pm/);
-    expect(email.body).not.toContain("Highest");
   });
   it.each([[0],[14],[3],[4,5,6]].map(gaps => ({ gaps })))("requires review for missing $gaps", async ({ gaps }) => {
     const email = await preview(24, gaps);
     expect(email.subject).toContain("manual check");
-    expect(email.body).toContain("gaps prevent an OFF");
+    expect(email.body).toContain("The available temperature readings are 25°C or below, but gaps in data are inconclusive.");
   });
   it("uses real Celsius values and ignores unrelated fields and hours", async () => {
     const sample = structuredClone(raw);
