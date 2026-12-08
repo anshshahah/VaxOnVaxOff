@@ -5,7 +5,7 @@ import { getOvernightHours } from "./overnight-window.js";
 const DEMO_DATE = "2026-12-08";
 const DEMO_NOW = Date.parse("2026-12-08T06:00:00Z"); // 5 pm Melbourne
 
-type DemoCase = "hot" | "boundary" | "missing";
+type DemoCase = "hot" | "boundary" | "partial" | "missing";
 
 function makeDemoForecast(scenario: DemoCase): Forecast {
   const hours = getOvernightHours(DEMO_DATE);
@@ -15,11 +15,11 @@ function makeDemoForecast(scenario: DemoCase): Forecast {
     tempDegC: index === hours.length - 1 ? 25 : 24,
   }));
 
-  if (scenario === "hot") {
+  if (scenario === "hot" || scenario === "partial") {
     readings[readings.length - 1]!.tempDegC = 25.1;
   }
 
-  if (scenario === "missing") {
+  if (scenario === "missing" || scenario === "partial") {
     readings.splice(3, 1);
   }
 
@@ -36,14 +36,12 @@ async function main(): Promise<void> {
     const email = await createClosingAdvisory();
 
     console.log(`Subject: ${email.subject}\n\n${email.body}`);
-    console.log("\nWeather data: MET Norway, CC BY 4.0.");
-    console.log("https://api.met.no/ | https://creativecommons.org/licenses/by/4.0/");
     return;
   }
 
   if (
     mode === "--fixture" &&
-    (scenario === "hot" || scenario === "boundary" || scenario === "missing")
+    (scenario === "hot" || scenario === "boundary" || scenario === "partial" || scenario === "missing")
   ) {
     const email = await createClosingAdvisory(
       async () => makeDemoForecast(scenario),
@@ -54,7 +52,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  throw new Error("Use --live or --fixture hot|boundary|missing.");
+  throw new Error("Use --live or --fixture hot|boundary|partial|missing.");
 }
 
 main().catch((error) => {

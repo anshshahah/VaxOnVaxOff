@@ -1,26 +1,29 @@
-import { getOvernightHours } from "./overnight-window";
+import { getOvernightHours, HOUR_MS } from "./overnight-window.js";
 
 export type HourlyReading = {
   timestamp: number;
   tempDegC: number;
-}
+};
 
 export type Forecast = {
   issuedAtMs: number;
   readings: HourlyReading[];
-}
+};
+
+type MissingRange = { startMs: number; endMs: number };
 
 export type Advisory =
-  | { action: "AC_ON" | "AC_OFF"; peakC: number; peakAtMs: number }
-  | { action: "MANUAL_CHECK"; reason: string };
+  | { action: "AC_ON" | "AC_OFF"; peakC: number; peakAtMs: number; missing: MissingRange[] }
+  | { action: "MANUAL_CHECK"; reason: string; missing?: MissingRange[] };
 
-const DEFAULT_MAX_FORECAST_AGE_MS = 12 * 60 * 60 * 1_000;
+const MAX_FORECAST_AGE_MS = 12 * HOUR_MS;
+const ON_THRESHOLD_C = 25;
 
 export function evaluateForecast(
   closingDate: string,
   forecast: Forecast,
   nowMs: number,
-  maxAgeMs = DEFAULT_MAX_FORECAST_AGE_MS
+  maxAgeMs = MAX_FORECAST_AGE_MS,
 ): Advisory {
   const expectedHours = getOvernightHours(closingDate);
   const ageMs = nowMs - forecast.issuedAtMs;
@@ -28,73 +31,52 @@ export function evaluateForecast(
   if (!Number.isFinite(ageMs) || ageMs < 0 || ageMs > maxAgeMs) {
     return {
       action: "MANUAL_CHECK",
-      reason: "The forecast issue time is invalid, in the future, or too old.",
+      reason: "The outdoor forecast issue time is invalid, in the future, or too old.",
     };
   }
 
-  const expectedHourSet = new Set(expectedHours);
-  const tempsByHour = new Map<number, number>();
+  const expected = new Set(expectedHours);
+  const tempsByHour = new Map<number, number | null>();
 
-  for (const reading of forecast.readings) {
-    const { timestamp, tempDegC } = reading;
+  for (const { timestamp, tempDegC } of forecast.readings) {
+    if (!expected.has(timestamp) || !Number.isFinite(tempDegC)) continue;
 
-    if (!expectedHourSet.has(timestamp)) {
-      continue;
-    }
-
-    if (tempsByHour.has(timestamp)) {
-      return {
-        action: "MANUAL_CHECK",
-        reason: `Duplicate forecast reading at ${new Date(timestamp).toISOString()}.`,
-      };
-    }
-
-    if (!Number.isFinite(tempDegC)) {
-      return {
-        action: "MANUAL_CHECK",
-        reason: `Invalid temperature at ${new Date(timestamp).toISOString()}.`,
-      };
-    }
-
-    tempsByHour.set(timestamp, tempDegC);
+    const previous = tempsByHour.get(timestamp);
+    // Agreeing copies are harmless. Conflicting copies leave the hour unknown.
+    tempsByHour.set(timestamp, previous === undefined || previous === tempDegC ? tempDegC : null);
   }
 
+  const missing: MissingRange[] = [];
   let peak: HourlyReading | undefined;
 
   for (const hour of expectedHours) {
     const tempDegC = tempsByHour.get(hour);
-
-    if (tempDegC === undefined) {
-      return {
-        action: "MANUAL_CHECK",
-        reason: `Missing forecast reading at ${new Date(hour).toISOString()}.`,
-      };
-    }
-
-    if (peak === undefined || tempDegC > peak.tempDegC) {
+    if (tempDegC == null) {
+      const lastRange = missing.at(-1);
+      if (lastRange && lastRange.endMs + HOUR_MS === hour) {
+        lastRange.endMs = hour;
+      } else {
+        missing.push({ startMs: hour, endMs: hour });
+      }
+    } else if (!peak || tempDegC > peak.tempDegC) {
       peak = { timestamp: hour, tempDegC };
     }
   }
 
-  if (peak === undefined) {
+  if (!peak || (peak.tempDegC <= ON_THRESHOLD_C && missing.length > 0)) {
     return {
       action: "MANUAL_CHECK",
-      reason: "The overnight window contains no forecast hours.",
+      reason: peak
+        ? "The available outdoor readings are 25°C or below, but gaps prevent an OFF recommendation."
+        : "No usable outdoor forecast readings cover the required window.",
+      missing,
     };
   }
 
   return {
-    action: decideFromPeak(peak.tempDegC),
+    action: peak.tempDegC > ON_THRESHOLD_C ? "AC_ON" : "AC_OFF",
     peakC: peak.tempDegC,
     peakAtMs: peak.timestamp,
+    missing,
   };
-}
-
-function decideFromPeak(peakTemp: number): "AC_ON" | "AC_OFF" {
-  if (peakTemp > 25) {
-    return "AC_ON"
-  }
-  else {
-    return "AC_OFF"
-  }
 }

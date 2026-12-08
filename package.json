@@ -2,10 +2,12 @@
   "name": "VaxOnVaxOff",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "preview": "tsx src/preview.ts"
+    "test": "vitest run",
+    "preview": "tsx src/preview.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "oxlint --deny-warnings src tests"
   },
   "keywords": [],
   "author": "anshshahah",
@@ -23,6 +25,7 @@
     "@types/luxon": "^3.7.6",
     "@types/make-fetch-happen": "^10.0.4",
     "@types/node": "^26.6.11",
+    "oxlint": "^1.96.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
