@@ -2,11 +2,13 @@
   "name": "VaxOnVaxOff",
   "version": "1.0.0",
   "description": "",
+  "main": "dist/functions/closing-advisory.js",
   "scripts": {
     "test": "vitest run",
     "preview": "tsx src/preview.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
+    "start": "func start",
     "lint": "oxlint --deny-warnings src tests"
   },
   "keywords": [],
@@ -31,6 +33,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@azure/functions": "^4.17.1",
     "luxon": "^3.7.2",
     "make-fetch-happen": "^14.0.3",
     "zod": "^4.6.7"

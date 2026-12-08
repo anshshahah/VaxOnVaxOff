@@ -1,0 +1,7 @@
+.git*
+.github/
+tests/
+deploy/
+src/
+.env*
+local.settings.json
